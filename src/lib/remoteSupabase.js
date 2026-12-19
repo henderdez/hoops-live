@@ -47,6 +47,9 @@ export const supabaseRemote = {
   async getRoster() {
     return check(await supabase.from('rosters').select('*').order('updated_at', { ascending: false }).limit(1).maybeSingle());
   },
+    async listGamesFull() {
+    return check(await supabase.from('games').select('*').order('created_at', { ascending: true }));
+  },
   async listGames() {
     return check(
       await supabase.from('games').select('id,code,our_name,opp_name,status,created_at').order('created_at', { ascending: false }).limit(50)
