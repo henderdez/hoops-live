@@ -163,3 +163,53 @@ export function teamTotals(game, derived, team) {
   total.pm = 0;
   return total;
 }
+/**
+ * Roll several games up into season numbers for OUR team.
+ * entries: [{ game, events }] in any order (they are sorted by created_at here).
+ * Players are matched across games by jersey number, since each game gets fresh player ids.
+ */
+export function aggregateSeason(entries) {
+  const sorted = [...entries].sort((a, b) => (a.game.created_at || '').localeCompare(b.game.created_at || ''));
+  const players = new Map();
+  const games = [];
+  const team = { gp: 0, wins: 0, losses: 0, ties: 0, pf: 0, pa: 0, totals: emptyLine() };
+
+  for (const { game, events } of sorted) {
+    const d = derive(game, events);
+    const final = game.status === 'final';
+    const result = !final ? null : d.score.us > d.score.opp ? 'W' : d.score.us < d.score.opp ? 'L' : 'T';
+    games.push({ game, d, result });
+
+    team.gp++;
+    team.pf += d.score.us;
+    team.pa += d.score.opp;
+    if (result === 'W') team.wins++;
+    if (result === 'L') team.losses++;
+    if (result === 'T') team.ties++;
+    const tt = teamTotals(game, d, 'us');
+    for (const k of Object.keys(team.totals)) team.totals[k] += tt[k];
+
+    // who actually played: starters, anyone subbed in, anyone with a stat
+    const played = new Set(game.starters || []);
+    for (const e of activeEvents(events)) {
+      if (e.type === 'sub') { if (e.meta?.in) played.add(e.meta.in); }
+      else if (e.team === 'us' && e.player_id) played.add(e.player_id);
+    }
+    for (const p of game.players.filter((x) => x.team === 'us')) {
+      if (!played.has(p.id)) continue;
+      const L = d.stats[p.id];
+      const key = String(p.number);
+      const row = players.get(key) || { number: key, name: '', gp: 0, ...emptyLine() };
+      row.gp++;
+      if (p.name) row.name = p.name; // later games win, so a corrected name sticks
+      for (const k of Object.keys(L)) row[k] += L[k];
+      players.set(key, row);
+    }
+  }
+
+  const list = [...players.values()].sort((a, b) => b.pts - a.pts || (parseInt(a.number, 10) || 0) - (parseInt(b.number, 10) || 0));
+  return { players: list, team, games };
+}
+
+export const per = (total, gp) => (gp ? total / gp : 0);
+export const pct = (made, att) => (att ? (100 * made) / att : null);
