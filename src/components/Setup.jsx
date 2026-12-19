@@ -10,6 +10,7 @@ export default function Setup() {
   const last = useMemo(loadLast, []);
   const [ourName, setOurName] = useState(last.ourName || '');
   const [oppName, setOppName] = useState('');
+  const [location, setLocation] = useState('');
   const [ourText, setOurText] = useState(last.ourText || '');
   const [oppText, setOppText] = useState('');
   const [starters, setStarters] = useState(new Set(last.starters || []));
@@ -33,7 +34,7 @@ export default function Setup() {
   const ours = useMemo(() => parseRoster(ourText), [ourText]);
   const opps = useMemo(() => parseRoster(oppText), [oppText]);
   const startNums = ours.filter((p) => starters.has(p.number)).map((p) => p.number);
-  const ready = ourName.trim() && oppName.trim() && ours.length >= 5 && startNums.length === 5;
+  const ready = ourName.trim() && oppName.trim() && location && ours.length >= 5 && startNums.length === 5;
 
   const toggle = (num) => {
     const s = new Set(starters);
@@ -51,7 +52,7 @@ export default function Setup() {
     const now = new Date().toISOString();
     const game = {
       id: uid(), code: makeCode(), our_name: ourName.trim(), opp_name: oppName.trim(),
-      status: 'live', period: 1, stream_url: null,
+      status: 'live', period: 1, stream_url: null, location,
       players, starters: players.filter((p) => p.team === 'us' && startNums.includes(p.number)).map((p) => p.id),
       created_at: now, updated_at: now,
     };
@@ -75,6 +76,10 @@ export default function Setup() {
         <div className="grid2">
           <label>Your team<input value={ourName} onChange={(e) => setOurName(e.target.value)} placeholder="e.g. Eagles" required /></label>
           <label>Opponent<input value={oppName} onChange={(e) => setOppName(e.target.value)} placeholder="e.g. Lincoln" required /></label>
+        </div>
+        <div className="tabs">
+          <button type="button" className={location === 'home' ? 'on' : ''} onClick={() => setLocation('home')}>Home game</button>
+          <button type="button" className={location === 'away' ? 'on' : ''} onClick={() => setLocation('away')}>Away game</button>
         </div>
       </section>
 
@@ -104,7 +109,7 @@ export default function Setup() {
       </section>
 
       <button className="btn primary big" disabled={!ready}>
-        {ready ? 'Start game' : 'Add names, 5+ players and pick 5 starters'}
+        {ready ? 'Start game' : 'Add names, pick home or away, 5+ players and 5 starters'}
       </button>
     </form>
   );
