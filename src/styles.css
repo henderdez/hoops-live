@@ -152,3 +152,4 @@ table.line td, table.line th { padding: 6px 8px; }
   .tiles { grid-template-columns: repeat(3, 1fr); }
   .grid2 { grid-template-columns: 1fr; }
 }
+.sb-loc { font-size: .65rem; font-weight: 800; letter-spacing: .12em; color: var(--accent); }
