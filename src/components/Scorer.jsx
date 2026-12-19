@@ -64,7 +64,7 @@ function AddPlayer({ team, game, onAdd, onClose }) {
 }
 
 function SettingsModal({ game, settings, onSave, onClose }) {
-  const [f, setF] = useState({ our_name: game.our_name, opp_name: game.opp_name });
+  const [f, setF] = useState({ our_name: game.our_name, opp_name: game.opp_name, location: game.location || '' });
   const [s, setS] = useState(settings);
   return (
     <div className="modal-back" onClick={onClose}>
@@ -72,10 +72,14 @@ function SettingsModal({ game, settings, onSave, onClose }) {
         <h2>Settings</h2>
         <label>Your team<input value={f.our_name} onChange={(e) => setF({ ...f, our_name: e.target.value })} /></label>
         <label>Opponent<input value={f.opp_name} onChange={(e) => setF({ ...f, opp_name: e.target.value })} /></label>
+        <div className="tabs">
+          <button type="button" className={f.location === 'home' ? 'on' : ''} onClick={() => setF({ ...f, location: 'home' })}>Home game</button>
+          <button type="button" className={f.location === 'away' ? 'on' : ''} onClick={() => setF({ ...f, location: 'away' })}>Away game</button>
+        </div>
         <label className="check"><input type="checkbox" checked={s.askAssist} onChange={(e) => setS({ ...s, askAssist: e.target.checked })} /> Ask “Assist by?” after our made shots</label>
         <label className="check"><input type="checkbox" checked={s.askRebound} onChange={(e) => setS({ ...s, askRebound: e.target.checked })} /> Ask “Rebound by?” after missed shots</label>
         <div className="row">
-          <button className="btn primary" onClick={() => { onSave(f, s); onClose(); }}>Save</button>
+          <button className="btn primary" onClick={() => { onSave({ ...f, location: f.location || null }, s); onClose(); }}>Save</button>
           <button className="btn" onClick={onClose}>Cancel</button>
         </div>
       </div>
