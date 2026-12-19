@@ -39,7 +39,7 @@ export default function Home() {
           <button className="btn primary">Watch</button>
         </div>
       </form>
-
+      <a className="btn" href="#/stats">Season stats</a>
       <section className="card stack">
         <div className="row between">
           <h2>Scorekeeper</h2>
