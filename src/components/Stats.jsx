@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { remote } from '../lib/remote.js';
-import { aggregateSeason, per, pct, derive, periodLabel } from '../lib/stats.js';
+import { aggregateSeason, per, pct, derive, periodLabel, recordBy, fmtRecord } from '../lib/stats.js';
 import BoxScore from './BoxScore.jsx';
 
 const KEY = 'hb_season_include';
@@ -89,6 +89,7 @@ export default function Stats() {
   const [tab, setTab] = useState('players');
   const [mode, setMode] = useState('avg');
   const [open, setOpen] = useState(null);
+  const [loc, setLoc] = useState('all'); // all | home | away
 
   useEffect(() => {
     let dead = false;
@@ -113,7 +114,14 @@ export default function Stats() {
   };
 
   const entries = useMemo(() => (data || []).filter((x) => included(x.game)), [data, overrides]); // eslint-disable-line react-hooks/exhaustive-deps
-  const season = useMemo(() => aggregateSeason(entries), [entries]);
+  const seasonAll = useMemo(() => aggregateSeason(entries), [entries]);
+  const season = useMemo(
+    () => (loc === 'all' ? seasonAll : aggregateSeason(entries.filter((x) => x.game.location === loc))),
+    [entries, seasonAll, loc]
+  );
+  const homeRec = recordBy(seasonAll.games, 'home');
+  const awayRec = recordBy(seasonAll.games, 'away');
+  const untagged = seasonAll.games.filter((g) => !g.game.location).length;
   const allGames = useMemo(
     () => (data || []).map((x) => ({ ...x, d: derive(x.game, x.events) })).sort((a, b) => (b.game.created_at || '').localeCompare(a.game.created_at || '')),
     [data]
@@ -139,6 +147,16 @@ export default function Stats() {
         <div className="sb-team"><div className="sb-name">Points / game</div><div className="sb-score">{f1(per(t.pf, t.gp))}</div></div>
         <div className="sb-team"><div className="sb-name">Allowed / game</div><div className="sb-score">{f1(per(t.pa, t.gp))}</div></div>
       </div>
+
+      <div className="tabs">
+        {[['all', 'All games'], ['home', 'Home'], ['away', 'Away']].map(([k, label]) => (
+          <button key={k} className={loc === k ? 'on' : ''} onClick={() => setLoc(k)}>{label}</button>
+        ))}
+      </div>
+      <p className="small-text muted center">
+        Home {fmtRecord(homeRec)}{homeRec.gp ? ` (${f1(per(homeRec.pf, homeRec.gp))} pts/game)` : ''} · Away {fmtRecord(awayRec)}{awayRec.gp ? ` (${f1(per(awayRec.pf, awayRec.gp))} pts/game)` : ''}
+        {untagged ? ` · ${untagged} game${untagged > 1 ? 's' : ''} not marked home or away` : ''}
+      </p>
 
       {t.gp === 0 && <p className="muted">No games counted yet. Finished games count automatically. In the Games tab you can tick any other game to include it.</p>}
 
@@ -169,8 +187,8 @@ export default function Stats() {
                   <label className="check">
                     <input type="checkbox" checked={included(game)} onChange={(e) => setIncluded(game, e.target.checked)} />
                     <span>
-                      <strong>{game.our_name} vs {game.opp_name}</strong>
-                      <div className="muted small-text">{new Date(game.created_at).toLocaleDateString()} · {res} {d.score.us}-{d.score.opp}{!final ? ` · ${periodLabel(game.period)}` : ''}</div>
+                      <strong>{game.our_name} {game.location === 'away' ? 'at' : 'vs'} {game.opp_name}</strong>
+                      <div className="muted small-text">{new Date(game.created_at).toLocaleDateString()}{game.location ? ` · ${game.location === 'home' ? 'Home' : 'Away'}` : ''} · {res} {d.score.us}-{d.score.opp}{!final ? ` · ${periodLabel(game.period)}` : ''}</div>
                     </span>
                   </label>
                   <div className="row">
