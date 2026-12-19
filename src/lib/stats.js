@@ -213,3 +213,18 @@ export function aggregateSeason(entries) {
 
 export const per = (total, gp) => (gp ? total / gp : 0);
 export const pct = (made, att) => (att ? (100 * made) / att : null);
+/** Record and scoring for games tagged 'home' or 'away' (games with no tag are skipped). */
+export function recordBy(games, loc) {
+  const r = { wins: 0, losses: 0, ties: 0, gp: 0, pf: 0, pa: 0 };
+  for (const g of games) {
+    if (g.game.location !== loc) continue;
+    r.gp++;
+    r.pf += g.d.score.us;
+    r.pa += g.d.score.opp;
+    if (g.result === 'W') r.wins++;
+    if (g.result === 'L') r.losses++;
+    if (g.result === 'T') r.ties++;
+  }
+  return r;
+}
+export const fmtRecord = (r) => `${r.wins}-${r.losses}${r.ties ? `-${r.ties}` : ''}`;
