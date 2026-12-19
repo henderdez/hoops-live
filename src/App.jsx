@@ -4,6 +4,7 @@ import Setup from './components/Setup.jsx';
 import Scorer from './components/Scorer.jsx';
 import Viewer from './components/Viewer.jsx';
 import Login from './components/Login.jsx';
+import Stats from './components/Stats.jsx';
 import { useUser } from './lib/sync.js';
 
 function useRoute() {
@@ -27,6 +28,7 @@ export default function App() {
   const parts = useRoute().split('/').filter(Boolean);
   if (parts[0] === 'g' && parts[1]) return <Viewer code={parts[1]} />;
   if (parts[0] === 'score' && parts[1]) return <ScorerGate><Scorer gameId={parts[1]} key={parts[1]} /></ScorerGate>;
+  if (parts[0] === 'stats') return <Stats />;
   if (parts[0] === 'new') return <ScorerGate><Setup /></ScorerGate>;
   return <Home />;
 }
