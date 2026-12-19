@@ -10,6 +10,7 @@ export const supabase = hasSupabase
 
 const EVENT_COLS = ['id', 'game_id', 'ts', 'period', 'team', 'player_id', 'type', 'meta', 'deleted'];
 const GAME_COLS = ['id', 'code', 'our_name', 'opp_name', 'status', 'period', 'stream_url', 'players', 'starters', 'created_at', 'updated_at'];
+const GAME_COLS = ['id', 'code', 'our_name', 'opp_name', 'status', 'period', 'stream_url', 'location', 'players', 'starters', 'created_at', 'updated_at'];
 const ROSTER_COLS = ['id', 'name', 'players', 'starters', 'updated_at'];
 const COLS = { games: GAME_COLS, events: EVENT_COLS, rosters: ROSTER_COLS };
 const pick = (row, cols) => Object.fromEntries(cols.filter((c) => row[c] !== undefined).map((c) => [c, row[c]]));
